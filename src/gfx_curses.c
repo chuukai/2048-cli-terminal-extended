@@ -1,12 +1,11 @@
 #include <stdlib.h>
 #include <ncurses.h>
 #include <unistd.h>
+#include "color.h"
 #include "gfx.h"
 #include "merge.h"
-#include <gettext.h>
+#include <libintl.h>
 #include <locale.h>
-
-#define NUMBER_OF_COLORS 7
 
 #define iterate(n, expression)\
     do {\
@@ -17,6 +16,8 @@
 struct gfx_state {
     WINDOW *window;
     size_t window_height, window_width;
+    enum color_mode color_mode;
+    int palette_size;
 };
 
 struct gfx_state* gfx_init(struct gamestate *g)
@@ -36,26 +37,26 @@ struct gfx_state* gfx_init(struct gamestate *g)
     s->window = newwin(s->window_height, s->window_width, 1, 1);
     keypad(s->window, TRUE);
 
+    s->color_mode = COLOR_MODE_NONE;
+    s->palette_size = 0;
+
     if (g->opts->enable_color && has_colors()) {
         start_color();
 
-#ifdef INVERT_COLORS
-        init_pair(1, COLOR_BLACK, COLOR_RED);
-        init_pair(2, COLOR_BLACK, COLOR_GREEN);
-        init_pair(3, COLOR_BLACK, COLOR_YELLOW);
-        init_pair(4, COLOR_BLACK, COLOR_BLUE);
-        init_pair(5, COLOR_BLACK, COLOR_MAGENTA);
-        init_pair(6, COLOR_BLACK, COLOR_CYAN);
-        init_pair(7, COLOR_BLACK, COLOR_WHITE);
-#else
-        init_pair(1, COLOR_RED, COLOR_BLACK);
-        init_pair(2, COLOR_GREEN, COLOR_BLACK);
-        init_pair(3, COLOR_YELLOW, COLOR_BLACK);
-        init_pair(4, COLOR_BLUE, COLOR_BLACK);
-        init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
-        init_pair(6, COLOR_CYAN, COLOR_BLACK);
-        init_pair(7, COLOR_WHITE, COLOR_BLACK);
+        short default_bg = COLOR_BLACK;
+#ifdef NCURSES_VERSION
+        if (use_default_colors() == OK)
+            default_bg = -1;
 #endif
+
+        s->color_mode = color_select_mode(COLORS, COLOR_PAIRS);
+        s->palette_size = color_palette_size(s->color_mode);
+
+        for (int i = 0; i < s->palette_size; ++i) {
+            struct tile_color c = color_for_tile(s->color_mode, i + 1);
+            short bg = (c.bg < 0) ? default_bg : c.bg;
+            init_pair((short)(i + 1), c.fg, bg);
+        }
     }
 
     return s;
@@ -88,10 +89,15 @@ void gfx_draw(struct gfx_state *s, struct gamestate *g)
 
         for (x = 0; x < g->opts->grid_width; ++x) {
             if (g->grid[x][y]) {
-                wattron(s->window, COLOR_PAIR(g->grid[x][y] % NUMBER_OF_COLORS + 1));
+                int pair = s->palette_size > 0
+                    ? ((g->grid[x][y] - 1) % s->palette_size) + 1
+                    : 0;
+                if (pair)
+                    wattron(s->window, COLOR_PAIR(pair));
                 mvwprintw(s->window, ypos, xpos, "%-*ld", g->print_width, merge_value(g->grid[x][y]));
                 mvwprintw(s->window, ypos, xpos + g->print_width, " ");
-                wattroff(s->window, COLOR_PAIR(g->grid[x][y] % NUMBER_OF_COLORS + 1));
+                if (pair)
+                    wattroff(s->window, COLOR_PAIR(pair));
 
                 wattron(s->window, A_DIM);
                 mvwprintw(s->window, ypos, xpos + g->print_width + 1, "|");

@@ -17,9 +17,13 @@ Makefile entry.
     make
 
 By default, termios.h is expected to be present for the standard terminal
-version, and a VT100 compatible terminal is being used. If a VT100 terminal is
-not available, simply alter the makefile and remove the '-DVT100' flag.
-Compiling with ncurses requires the development libraries for it.
+version, and ANSI/VT100 screen-clearing escape sequences are enabled via
+'-DVT100' (automatically skipped for 'dumb' terminals; remove '-DVT100' from
+the Makefile to disable screen clearing completely). Both the standard terminal
+and ncurses versions support automatic 8-, 16-, and 256-color detection when
+'-c' is passed, working across terminals such as 'xterm-256color',
+'tmux-256color', 'screen-256color', 'xterm-16color', 'xterm', 'tmux', 'linux',
+and 'vt100'. Compiling with ncurses requires the development libraries for it.
 
 On an ubuntu/debian machine for example, these can be obtained via
 
