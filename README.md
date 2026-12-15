@@ -1,7 +1,5 @@
 # 2048-cli
 
-[![run on repl.it](http://repl.it/badge/github/tiehuis/2048-cli)](https://repl.it/github/tiehuis/2048-cli)
-
 A cli version/engine of the game [2048](https://github.com/gabrielecirulli/2048)=
 for your Linux terminal.
 
@@ -13,7 +11,7 @@ simply create a .c file which implements all the functions in gfx.h and add a
 Makefile entry.
 
 ### Get
-    git clone https://github.com/tiehuis/2048-cli.git
+    git clone https://github.chuukai/2048-cli-terminal-extended.git
     make
 
 By default, termios.h is expected to be present for the standard terminal
@@ -30,17 +28,6 @@ On an ubuntu/debian machine for example, these can be obtained via
 ```
 apt-get install libncurses5-dev
 ```
-
-You can also also easily install this on el >= 5 (CentOS, RedHat Enterprise Linux,
-Scientific Linux, Oracle) and Fedora >= 19 using the package-manager:
-
-```
-sudo yum install 2048-cli[-nocurses]
-```
-
-For el you will need to have the
-[EPEL-repository](https://fedoraproject.org/wiki/EPEL/FAQ#How_can_I_install_the_packages_from_the_EPEL_software_repository.3F)
-enabled.
 
 ## Controls
     hjkl and wasd  Default movement keys
@@ -61,4 +48,4 @@ enabled.
 
 ## License
 This code is licensed under the
-[MIT License](https://github.com/Tiehuis/2048-cli/blob/master/LICENSE).
+[MIT License](https://github.com/chuukai/2048-cli-terminal-extended/blob/master/LICENSE).
