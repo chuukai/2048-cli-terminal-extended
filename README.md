@@ -23,6 +23,17 @@ and ncurses versions support automatic 8-, 16-, and 256-color detection when
 'tmux-256color', 'screen-256color', 'xterm-16color', 'xterm', 'tmux', 'linux',
 and 'vt100'. Compiling with ncurses requires the development libraries for it.
 
+#### macOS
+The game compiles and runs on macOS. The internationalization library (gettext)
+is optional - if libintl.h is not available on your system, the build will
+automatically fall back to English-only messages. To enable inverted color
+support on macOS, ensure the Makefile contains `-DINVERT_COLORS`:
+
+```
+CFLAGS += -DINVERT_COLORS -DVT100 -O2
+```
+
+#### Linux
 On an ubuntu/debian machine for example, these can be obtained via
 
 ```

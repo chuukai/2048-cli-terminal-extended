@@ -3,6 +3,18 @@ CFLAGS         += -Wno-visibility -Wno-incompatible-pointer-types -Wall -Wextra
 CFLAGS         += -DINVERT_COLORS -DVT100 -O2
 LFLAGS         +=
 
+# Detect if libintl.h is available
+HAVE_LIBINTL := $(shell printf '\043include <libintl.h>\n' | $(CC) -E - >/dev/null 2>&1 && echo yes || echo no)
+ifeq ($(HAVE_LIBINTL),yes)
+    CFLAGS += -DHAVE_LIBINTL
+endif
+
+# Detect if locale.h is available
+HAVE_LOCALE := $(shell printf '\043include <locale.h>\n' | $(CC) -E - >/dev/null 2>&1 && echo yes || echo no)
+ifeq ($(HAVE_LOCALE),yes)
+    CFLAGS += -DHAVE_LOCALE_H
+endif
+
 PROGRAM := 2048
 C_FILES := $(wildcard src/*.c)
 MERGE_FILE := src/merge_std.c
